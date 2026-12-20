@@ -1,0 +1,16 @@
+file                                 M  L_in  L_out     C  circuits-exact  A@B-test
+classical_r64.json                  64     0     48   112            True      True
+hybrid_k0_r56.json                  56    32     56   144            True      True
+hybrid_k1_r55.json                  55    40     59   154            True      True
+hybrid_k2_r54.json                  54    48     62   164            True      True
+hybrid_k3_r53.json                  53    61     65   179            True      True
+hybrid_k4_r52.json                  52    74     68   194            True      True
+hybrid_k5_r51.json                  51    79     72   202            True      True
+hybrid_k6_r50.json                  50    79     73   202            True      True
+hybrid_k7_r49.json                  49    91     76   216            True      True
+strassen_sq_r49.json                49   110     88   247            True      True
+FAILURES: 0
+
+real	0m0.108s
+user	0m0.104s
+sys	0m0.004s

@@ -1,0 +1,294 @@
+% Build: pdflatex main.tex   (English version; no kotex needed)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Total Operation Cost of $\langle 4,4,4\rangle$ General $\times$ General Matrix Multiplication:\\
+Lower Bound, Structural Analysis, Search Experiments, and Weighted-Cost Analysis}
+\author{Research notes}
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study $4\times4$ general (non-symmetric) $\times$ general matrix multiplication with the goal of reducing the
+\emph{total scalar operation count} $C=M+L_{\mathrm{in}}+L_{\mathrm{out}}$ below the classical value $112$, rather than only the number of multiplications.
+We built an exact verifier and a cost lower-bound calculator, and analyzed five known decomposition families, flip-graph random walks, and hybrid algorithms.
+(i) With multiplications and additions weighted equally, we found no algorithm with $C<112$; every structure examined has a lower bound of at least $128$.
+(ii) We prove that $M\ge 64$ whenever all $A$-side (or all $B$-side) linear forms are monomials.
+(iii) If a multiplication costs $w$ additions, algorithms better than the classical one exist for $w>4.5$ (including a reported fused $56$-multiplication circuit;
+$w>5$ using only algorithms verified here), and a new verified hybrid ($M=50$, $152$ additions) is the best candidate for $11.333\le w<15$.
+This note is \emph{not} a proof that $C<112$ is impossible.
+\end{abstract}
+
+%---------------------------------------------------------------
+\section{Problem setting and cost model}
+
+Let $A,B\in R^{4\times4}$ ($R$ a commutative ring or a field). We compute $C=AB$ with a non-commutative bilinear algorithm, i.e.\ a tensor decomposition
+\begin{equation}
+  T_{(ik),(k'j),(i'j')}=\delta_{ii'}\delta_{kk'}\delta_{jj'}
+  =\sum_{t=1}^{M} U_{t,(ik)}\,V_{t,(k'j)}\,W_{t,(i'j')} \label{eq:decomp}
+\end{equation}
+The algorithm forms the products $m_t=(U_t\cdot a)(V_t\cdot b)$ and recovers $c_{ij}=\sum_t W_{t,(ij)}m_t$.
+We wrote a verifier that checks all $16\times16\times16=4096$ entries of \eqref{eq:decomp} exactly in integer arithmetic.
+
+\paragraph{Cost.}
+\[
+  C = M + L_{\mathrm{in}} + L_{\mathrm{out}},
+\]
+where $M$ is the number of scalar multiplications, $L_{\mathrm{in}}$ the number of additions/subtractions used to form the input linear combinations
+($U_t\cdot a$, $V_t\cdot b$), and $L_{\mathrm{out}}$ those used to recover the outputs. Constant factors and negations are free.
+The classical algorithm has $M=64$, $L_{\mathrm{in}}=0$, $L_{\mathrm{out}}=48$, so $C=112$. The goal is $C<112$.
+In Section~\ref{sec:w} we generalize to $C_w=wM+L$, where one multiplication costs $w$ additions.
+
+%---------------------------------------------------------------
+\section{Known results}
+
+\begin{itemize}[nosep]
+  \item Two levels of Strassen's $2\times2$ algorithm ($7$ multiplications): $M=49$.
+  \item AlphaTensor (Fawzi et al., Nature 2022): $M=47$ over characteristic $2$ only.
+  \item AlphaEvolve (2025): $M=48$ over the complex numbers.
+  \item Dumas--Pernet--Sedoglavic (arXiv:2506.13242): $M=48$ over rings in which $2$ is invertible (including $\mathbb Q$).
+  \item A follow-up preprint (arXiv:2609.12027) reports $M=48$ with $204$ other operations; this figure was \emph{not} re-verified here.
+\end{itemize}
+Counting multiplications only, $48$ is the best known value over general rings. This note is concerned with the \emph{total} operation count.
+
+%---------------------------------------------------------------
+\section{A cost lower bound}
+
+\begin{proposition}\label{prop:lb}
+For any algorithm \eqref{eq:decomp} in which every product is used, let $F$ be the number of distinct input linear forms
+(of $A$ or of $B$, identified up to sign) with at least two nonzero coefficients. Then
+\[
+  C\ \ge\ 2M-16+F .
+\]
+\end{proposition}
+\begin{proof}
+Output side: every product feeds at least one of the $16$ outputs, and a circuit with $16$ outputs that are linear combinations of $M$ products needs at least
+$M-16$ additions (a circuit with $g$ gates has at least $M-g$ connected components, and each output lies in one). Input side: each non-monomial input form is a
+distinct value and needs its own addition gate, so $L_{\mathrm{in}}\ge F$.
+\end{proof}
+
+Hence $C\le111$ requires $F\le127-2M$:
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+\toprule
+$M$ & 63 & 60 & 56 & 49 & 48\\
+\midrule
+allowed $F$ & $\le1$ & $\le7$ & $\le15$ & $\le29$ & $\le31$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:mono}
+If every $B$-side form $V_t\cdot b$ is a monomial (a multiple of a single $b_q$), then $M\ge 64$. The same holds for the $A$ side.
+\end{lemma}
+\begin{proof}
+Fix $q=(kj)$. The terms with $V_t\cdot b=\pm b_q$ sum to the slice $T(\cdot,q,\cdot)$, viewed as a $16\times16$ matrix
+($A$-index $\times$ $C$-index). Its only nonzero entries are $T_{(ik),q,(ij)}=1$ for $i=0,\dots,3$, so it has rank $4$.
+Each term contributes a rank-one matrix $U_t\otimes W_t$, hence at least $4$ terms have $V_t\cdot b=\pm b_q$.
+There are $16$ values of $q$ and each term belongs to exactly one, so $M\ge4\cdot16=64$.
+\end{proof}
+
+\begin{remark}
+Thus $M\le63$ forces non-monomial forms on both sides ($F\ge2$). The lemma does \emph{not} exclude structures with a few non-monomial forms of wide support;
+this is the main remaining gap. The lemma is also robust to approximation: the slice is a partial permutation matrix with all singular values equal to $1$, and $\|T\|_F=8$,
+so an approximate algorithm with fewer than $64$ terms and all $B$-forms monomial has relative Frobenius error at least $1/8=12.5\%$.
+\end{remark}
+
+%---------------------------------------------------------------
+\section{Costs of known structures}
+
+The $2\times2$ Winograd variant is given in Appendix~A. For the Kronecker-product structures below we report $F$, the lower bound, and the cost of explicit
+additions-only circuits built by greedy common-subexpression elimination (Paar's method, an upper bound on the optimal circuit cost).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+structure & $M$ & $F$ & bound $2M-16+F$ & greedy CSE $C$\\
+\midrule
+classical & 64 & 0 & 112 & 112\\
+Strassen$^{\otimes2}$ & 49 & 90 & 172 & 247\\
+Winograd$^{\otimes2}$ & 49 & 80 & 162 & 216\\
+outer Strassen / inner classical & 56 & 40 & 136 & 156\\
+outer classical / inner Strassen & 56 & 40 & 136 & 156\\
+outer Winograd / inner classical & 56 & 32 & 128 & 144\\
+outer classical / inner Winograd & 56 & 32 & 128 & 144\\
+\bottomrule
+\end{tabular}
+\caption{Costs of $4\times4$ structures; every row passes the exact verifier.}
+\end{table}
+
+A fused circuit for the $M=56$ Winograd family (the intermediate $2\times2$ matrices are never formed; prefix chains feed the outputs directly) was reported by the
+author with $C=140$ ($L_{\mathrm{in}}=32$, $L_{\mathrm{out}}=52$). This figure was not reproduced here. The lower bound for this family is $128$, so no optimization within it can
+go below $128$.
+
+\paragraph{Limit of the outer-product view.}
+If the $64$ monomial products of the classical algorithm are kept fixed, the linear-circuit bound $n-r=64-16=48$ shows that $L_{\mathrm{out}}<48$ is impossible.
+Beating $112$ therefore requires $M\le63$ together with input transforms that do not cost more than the multiplications they save.
+
+%---------------------------------------------------------------
+\section{Flip-graph search experiments}
+
+\subsection{Method}
+For two terms sharing a factor, $(S,Q_i,R_i)+(S,Q_j,R_j)$, we apply the flip
+\[
+  (S,Q_i,R_i)+(S,Q_j,R_j)\ \longrightarrow\ (S,\,Q_i+Q_j,\,R_i)+(S,\,Q_j,\,R_j-R_i),
+\]
+merge terms that share two factors, and drop zero terms. Coefficients are bounded by $|c|\le2$. The objective is the bound $P=2M-16+F$, with Metropolis acceptance at
+temperature $T$. Every state is a valid decomposition (checked with the exact verifier).
+
+\subsection{Start from the classical algorithm ($4\times4$)}
+With $T\in\{0.3,0.6,1.0,1.5\}$ and $1.9$--$3.1$ million steps each (about $10^7$ steps in total) no state with $P<112$ was found and $M$ never dropped below $64$.
+Without any cost penalty ($T=10^9$), and with $T=3,10$, about $3.3$--$3.5$ million steps also gave $M_{\min}=64$ with $F_{\max}\approx92$--$98$.
+
+\subsection{$2\times2$ calibration}
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+temperature & steps to reach $M\le7$ (5 seeds)\\
+\midrule
+$T=0.5$ & all failed (8 s)\\
+$T=2$ & $4{,}200$ -- $620{,}200$\\
+$T=10^9$ & $45{,}400$ -- $531{,}800$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The walk rediscovers Strassen-level decompositions in $2\times2$, but fails when the cost penalty is strong ($T=0.5$): reduction paths pass through states with large $F$.
+The smallest bound among $M=7$ decompositions is $18$ ($F=8$, matching the Winograd variant), larger than the classical $12$.
+The $4\times4$ negative result is therefore weak evidence only.
+
+\subsection{Generalization to $4\times4$ from low-multiplication decompositions}
+\begin{table}[h]
+\centering
+\begin{tabular}{lcl}
+\toprule
+start / temperature & steps & result\\
+\midrule
+Strassen$^{\otimes2}$ / $T=2$ & $4.7\times10^7$ & stays at $M=49$, $P=172$\\
+Winograd$^{\otimes2}$ / $T=2$ & $4.6\times10^7$ & stays at $M=49$, $P=162$\\
+Winograd$^{\otimes2}$ / $T=5$ & $4.4\times10^7$ & stays at $M=49$, $P=162$\\
+outer Winograd, 56 mult.\ / $T=2$ & $9.8\times10^6$ & visits $M=50$--$56$\\
+\bottomrule
+\end{tabular}
+\end{table}
+From the $56$-multiplication structure the minimal bounds per $M$ were $158$ ($M=56$), $160$ ($55$), $162$ ($54$), $160$ ($53$), $162$ ($52$), $161$ ($51$), $163$ ($50$).
+The greedy circuit costs of the lowest-bound states were $288$ ($M=56$), $305$ ($M=55$), $294$ ($M=53$). No decomposition had $P<112$; the minimum observed was $158$.
+
+\paragraph{Limitation.}
+Strassen$^{\otimes2}$ and Winograd$^{\otimes2}$ are isolated points of the flip graph (no two terms share a factor). Exploring around them would require plus-transitions or isotropy moves, which were not implemented.
+
+%---------------------------------------------------------------
+\section{Weighted-cost analysis}\label{sec:w}
+
+If a multiplication costs $w$ additions, then $C_w=wM+L$ with $L=L_{\mathrm{in}}+L_{\mathrm{out}}$.
+We built hybrids: the outer algorithm is the $2\times2$ Winograd variant on $2\times2$ blocks, and the inner product of outer term $t$ uses Winograd for $t<k$ and the classical algorithm otherwise.
+All hybrids pass the exact verifier.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+algorithm & $M$ & additions $L$ & total at $w=1$\\
+\midrule
+classical & 64 & 48 & 112\\
+outer Winograd, $k=0$ & 56 & 88 & 144\\
+\quad $k=1$ & 55 & 99 & 154\\
+\quad $k=2$ & 54 & 110 & 164\\
+\quad $k=3$ & 53 & 126 & 179\\
+\quad $k=4$ & 52 & 142 & 194\\
+\quad $k=5$ & 51 & 151 & 202\\
+\quad $k=6$ & \textbf{50} & \textbf{152} & 202\\
+\quad $k=7$ (Winograd$^{\otimes2}$) & 49 & 167 & 216\\
+\bottomrule
+\end{tabular}
+\caption{Hybrid algorithms. Addition counts come from explicit greedy-CSE circuits (not necessarily optimal).}
+\end{table}
+
+Adding the two reported points (fused $56$: $(M,L)=(56,84)$; $48$-multiplication algorithm: $(48,204)$) and intersecting the lines $wM+L$ exactly gives the optimal algorithm per $w$:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+multiplication cost $w$ & optimal algorithm & vs.\ classical\\
+\midrule
+$w<4.5$ & classical (64 mult.) & baseline\\
+$4.5\le w<11.333$ & fused $56$ mult.\ ($C_w=56w+84$, reported) & $-2\%$ at $w=5$\\
+$11.333\le w<15$ & hybrid $k=6$ ($50w+152$) & $-8\%$ at $w=12$\\
+$15\le w<37$ & Winograd$^{\otimes2}$ ($49w+167$) & $-13\%$ at $w=20$\\
+$w\ge37$ & $48$-mult.\ algorithm ($48w+204$, reported) & $-17\%$ at $w=40$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using only algorithms verified here (without the two reported points) the thresholds are $5$ (classical $\to$ hybrid $k=0$), $10.667$ (hybrid $k=0\to k=6$) and $15$ (hybrid $k=6\to k=7$).
+The hybrid $k=6$ is optimal on a narrow interval because the seventh inner product shares few linear forms, so using Winograd there would add $15$ additions to save one multiplication.
+
+\paragraph{Caveats.}
+(i) At $w=1$ the classical algorithm remains optimal among everything examined.
+(ii) On CPUs with fused multiply--add the classical algorithm is effectively $64$ operations, so the table is meaningful only where multiplication is clearly more expensive than addition
+(large integers, polynomials, cryptographic arithmetic, circuit-size-dominated hardware).
+(iii) The fused $56$ figure is author-provided and the $48$-multiplication figure is a literature report; neither was reproduced here.
+
+%---------------------------------------------------------------
+\section{Conclusions}
+
+\begin{enumerate}[nosep]
+  \item With multiplications and additions weighted equally we found no $4\times4$ algorithm with $C<112$. The bound for the structures examined is at least $128$, and the smallest bound observed in searches was $158$.
+  \item Lemma~\ref{lem:mono} shows that $M\le63$ requires non-monomial forms on both sides, and the statement survives approximation (relative error below $12.5\%$).
+  \item For multiplication-expensive cost models ($w>4.5$ with the reported fused circuit, $w>5$ with verified algorithms) algorithms beating the classical one exist, and the new hybrid ($M=50$, $152$ additions) is the best candidate for $11.333\le w<15$.
+  \item The impossibility of $C<112$ is not proved. Structures with a few wide-support forms, and the neighborhood of $M\approx49$ (which needs plus-transitions), were not explored.
+\end{enumerate}
+
+\paragraph{Future work.}
+(a) Strengthen the lower bound toward ``$M\le63\Rightarrow C\ge112$'';
+(b) search near $M\approx49$ with a fast C++ flip graph plus isotropy moves;
+(c) reduce the $152$ additions of the hybrid with better CSE or alternative bases;
+(d) replace the outer algorithm by a $48$-multiplication decomposition in the hybrid construction.
+
+%---------------------------------------------------------------
+\appendix
+\section{The $2\times2$ Winograd variant}
+Index order $a_{11},a_{12},a_{21},a_{22}$.
+\begin{center}
+\begin{tabular}{c|l|l|l}
+\toprule
+$t$ & $U_t\cdot a$ & $V_t\cdot b$ & contributes to\\
+\midrule
+1 & $a_{11}$ & $b_{11}$ & $c_{11},c_{12},c_{21},c_{22}$\\
+2 & $a_{12}$ & $b_{21}$ & $c_{11}$\\
+3 & $a_{11}+a_{12}-a_{21}-a_{22}$ & $b_{22}$ & $c_{12}$\\
+4 & $a_{22}$ & $b_{11}-b_{12}-b_{21}+b_{22}$ & $-c_{21}$\\
+5 & $a_{21}+a_{22}$ & $-b_{11}+b_{12}$ & $c_{12},c_{22}$\\
+6 & $-a_{11}+a_{21}+a_{22}$ & $b_{11}-b_{12}+b_{22}$ & $c_{12},c_{21},c_{22}$\\
+7 & $a_{11}-a_{21}$ & $-b_{12}+b_{22}$ & $c_{21},c_{22}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $4\times4$ structures are Kronecker products of this decomposition with the classical $2\times2$ decomposition; the hybrids choose the inner decomposition per outer term.
+
+\section{Implementation summary}
+The exact verifier, the circuit synthesis and all verification scripts are in the accompanying repository
+\texttt{matmul4x4-total-cost} (standard-library Python); the exploratory search scripts are in its \texttt{search/} directory.
+
+\begin{thebibliography}{9}
+\bibitem{strassen} V.~Strassen, Gaussian elimination is not optimal, \emph{Numer.\ Math.} 13 (1969).
+\bibitem{alphatensor} A.~Fawzi et al., Discovering faster matrix multiplication algorithms with reinforcement learning, \emph{Nature} 610 (2022), 47--53.
+\bibitem{dps} J.-G.~Dumas, C.~Pernet, A.~Sedoglavic, A non-commutative algorithm for multiplying $4\times4$ matrices using 48 non-complex multiplications, arXiv:2506.13242.
+\bibitem{fmm48} Fast matrix multiplication via recursive $\langle4\times4\times4{:}48\rangle$ algorithms into practice, arXiv:2609.12027.
+\end{thebibliography}
+
+\end{document}

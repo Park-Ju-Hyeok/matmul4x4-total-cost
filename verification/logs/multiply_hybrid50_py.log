@@ -1,0 +1,4 @@
+algorithm: outer Winograd 2x2 on blocks, inner Winograd on the first 6 of 7 block products, classical on the rest
+products used: 50
+direct (coefficients) equals A@B: True
+circuit (additions-only, L_in + L_out = 152 ) equals A@B: True

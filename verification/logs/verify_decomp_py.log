@@ -1,0 +1,16 @@
+file                                 M fail/4096     coeffs      nnz U/V/W    F  2M-16+F
+classical_r64.json                  64         0     [0, 1]   [64, 64, 64]    0      112
+hybrid_k0_r56.json                  56         0 [-1, 0, 1] [112, 112, 112]   32      128
+hybrid_k1_r55.json                  55         0 [-1, 0, 1] [118, 118, 136]   40      134
+hybrid_k2_r54.json                  54         0 [-1, 0, 1] [124, 124, 142]   48      140
+hybrid_k3_r53.json                  53         0 [-1, 0, 1] [148, 130, 148]   55      145
+hybrid_k4_r52.json                  52         0 [-1, 0, 1] [154, 154, 154]   62      150
+hybrid_k5_r51.json                  51         0 [-1, 0, 1] [166, 166, 166]   68      154
+hybrid_k6_r50.json                  50         0 [-1, 0, 1] [184, 184, 184]   74      158
+hybrid_k7_r49.json                  49         0 [-1, 0, 1] [196, 196, 196]   80      162
+strassen_sq_r49.json                49         0 [-1, 0, 1] [144, 144, 144]   90      172
+TOTAL FAILURES: 0
+
+real	0m0.169s
+user	0m0.165s
+sys	0m0.004s

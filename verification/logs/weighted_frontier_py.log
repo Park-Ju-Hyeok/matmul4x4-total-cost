@@ -1,0 +1,21 @@
+algorithm                                        M  adds  status
+classical_r64.json                              64    48  verified
+hybrid_k0_r56.json                              56    88  verified
+hybrid_k1_r55.json                              55    99  verified
+hybrid_k2_r54.json                              54   110  verified
+hybrid_k3_r53.json                              53   126  verified
+hybrid_k4_r52.json                              52   142  verified
+hybrid_k5_r51.json                              51   151  verified
+hybrid_k6_r50.json                              50   152  verified
+hybrid_k7_r49.json                              49   167  verified
+strassen_sq_r49.json                            49   198  verified
+
+best algorithm by w (scan step 0.01, w in [0.5, 80]); thresholds are exact line intersections
+  from w =   0.500: classical_r64.json                             cost =     80.0   (classical:     80.0)
+  from w =   5.000: hybrid_k0_r56.json                             cost =    368.0   (classical:    368.0)
+  from w =  10.667: hybrid_k6_r50.json                             cost =    685.5   (classical:    730.9)
+  from w =  15.000: hybrid_k7_r49.json                             cost =    902.0   (classical:   1008.0)
+
+real	0m0.117s
+user	0m0.108s
+sys	0m0.008s

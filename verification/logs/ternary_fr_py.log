@@ -1,0 +1,17 @@
+(1) greedy Paar CSE vs Four-Russians-style, zeros = 1/3
+     size    naive     Paar   t(s)       FR best k  exact-check(Paar,FR)
+  32x32        633      319    0.1      397      3  True, True
+  64x64       2719     1164    1.4     1435      4  True, True
+
+(2) Four-Russians-style circuits, best k in 3..7
+     size zeros    naive  k  FR adds  ratio  verified
+ 128x128   0.33    10880  4     5046   0.46  True  (exact)
+ 128x128   0.50     8122  4     4731   0.58  True  (exact)
+ 256x256   0.33    43498  4    18221   0.42  True  (exact)
+ 256x256   0.50    32695  5    17136   0.52  True  (exact)
+ 512x512   0.33   174652  5    63658   0.36  True  (3 random vectors)
+ 512x512   0.50   130856  5    61204   0.47  True  (3 random vectors)
+
+real	0m3.094s
+user	0m3.049s
+sys	0m0.032s

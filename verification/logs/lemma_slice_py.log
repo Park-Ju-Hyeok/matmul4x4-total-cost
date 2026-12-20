@@ -1,0 +1,10 @@
+B-index slices: all 16 have rank 4 and are 0/1 partial permutation matrices: True
+A-index slices: all 16 have rank 4 and are 0/1 partial permutation matrices: True
+=> Lemma 2: if every B-form (or every A-form) is a monomial, M >= 4*16 = 64.
+=> a partial permutation matrix has all nonzero singular values equal to 1, so the best rank-3 approximation of a
+   slice has Frobenius error exactly 1; ||T||_F = sqrt(64) = 8 (T has 64 entries equal to 1), hence relative error >= 1/8 = 12.5%.
+number of nonzero entries of T (||T||_F^2): 64
+
+real	0m0.029s
+user	0m0.029s
+sys	0m0.000s
