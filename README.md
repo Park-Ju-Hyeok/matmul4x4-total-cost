@@ -97,9 +97,11 @@ python3 scripts/multiply_hybrid50.py
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff). No Zenodo DOI has been assigned yet:
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25457249.svg)](https://doi.org/10.5281/zenodo.25457249)
 
-> Park JuHyeok. *Total operation count of 4×4 general matrix multiplication: cost lower bound, verified hybrids, and searches* (v0.1.0, working draft). 2026.
+DOI: [`10.5281/zenodo.25457249`](https://doi.org/10.5281/zenodo.25457249). See also [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button):
+
+> Park JuHyeok. *Total operation count of 4×4 general matrix multiplication: cost lower bound, verified hybrids, and searches* (v0.1.0, working draft). 2026. https://doi.org/10.5281/zenodo.25457249
 
 ## AI-assistance statement
 

@@ -7,4 +7,4 @@ First version.
 - **Weighted-cost frontier**: the hybrid family beats the classical algorithm for `w > 5`; `hybrid_k6` `(M = 50, 152 additions)` is optimal among verified algorithms for `10.667 ≤ w < 15`.
 - **Ternary matrix–vector circuits** (`ternary_fr.py`), verified.
 - **Correction relative to an earlier chat-draft note (`main.tex` of 2026-12-20)**: the weight thresholds `4.75 / 11.5 / 15.25 / 37.25` printed there were grid artifacts (a 0.25-step scan reports the first grid point *after* a tie). The exact line intersections are `4.5 / 11.333 / 15 / 37` (with the two reported points) and `5 / 10.667 / 15` (verified algorithms only).
-- Layout, README, CITATION, license and integrity files follow the layout of `sym-sym-matmul-rank40` v0.1.0. No DOI assigned yet.
+- Layout, README, CITATION, license and integrity files follow the layout of `sym-sym-matmul-rank40` v0.1.0. Zenodo DOI: 10.5281/zenodo.25457249.

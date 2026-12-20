@@ -8,6 +8,6 @@ authors:
 version: "0.1.0"
 date-released: 2026-12-21
 type: report
-# doi: add here once a Zenodo DOI exists for this repository
+doi: 10.5281/zenodo.25457249
 # repository-code: adjust to the real repository URL
 license: MIT
